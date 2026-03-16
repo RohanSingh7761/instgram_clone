@@ -70,7 +70,7 @@ lib/
 - [Flutter SDK](https://docs.flutter.dev/get-started/install) installed (Dart SDK `^3.11.1`)
 - A connected device or emulator
 
-> **Windows note:** If your Flutter SDK path contains spaces (e.g. `F:\Flutter SDK\`), APK builds will fail at the Gradle step. Move the SDK to a path without spaces (e.g. `F:\FlutterSDK\`) before building for Android.
+> **A problem I had:** If your Flutter SDK path contains spaces (e.g. `F:\Flutter SDK\`), APK builds will fail at the Gradle step. Move the SDK to a path without spaces (e.g. `F:\FlutterSDK\`) before building for Android.
 
 ### Steps
 
