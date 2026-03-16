@@ -19,7 +19,7 @@ class StoryTray extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      height: 105,
+      height: 110,
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(

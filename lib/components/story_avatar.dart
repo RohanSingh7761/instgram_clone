@@ -28,7 +28,7 @@ class StoryAvatar extends StatelessWidget {
             _buildRing(),
             const SizedBox(height: 5),
             SizedBox(
-              width: 66,
+              width: 60,
               child: Text(
                 story.isOwn ? 'Your story' : story.user.username,
                 style: TextStyle(

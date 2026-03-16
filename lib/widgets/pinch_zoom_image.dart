@@ -14,7 +14,6 @@ class PinchZoomImage extends StatefulWidget {
 
 class _PinchZoomImageState extends State<PinchZoomImage>
     with SingleTickerProviderStateMixin {
-  // The key we use to find the widget's position on screen.
   final GlobalKey _childKey = GlobalKey();
 
   late final AnimationController _animController;
@@ -22,7 +21,7 @@ class _PinchZoomImageState extends State<PinchZoomImage>
 
   OverlayEntry? _overlayEntry;
   double _scale = 1.0;
-  Offset _focalPointScene = Offset.zero; // focal point in local widget coords
+  Offset _focalPointScene = Offset.zero;
   Rect _widgetRect = Rect.zero;
 
   @override
@@ -45,7 +44,7 @@ class _PinchZoomImageState extends State<PinchZoomImage>
   // Overlay helpers
   // ---------------------------------------------------------------------------
 
-  void _insertOverlay(double initialScale) {
+  void _insertOverlay() {
     _overlayEntry?.remove();
     _overlayEntry = OverlayEntry(builder: (_) => _OverlayZoom(
       rect: _widgetRect,
@@ -68,21 +67,24 @@ class _PinchZoomImageState extends State<PinchZoomImage>
   // ---------------------------------------------------------------------------
 
   void _onScaleStart(ScaleStartDetails details) {
-    if (details.pointerCount < 2) return;
-
-    // Measure the widget's screen rect
-    final box =
-        _childKey.currentContext?.findRenderObject() as RenderBox?;
+    // Record widget position for any pointer count — overlay is created lazily
+    // in _onScaleUpdate once we confirm two fingers are present.
+    final box = _childKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null) return;
     final topLeft = box.localToGlobal(Offset.zero);
     _widgetRect = topLeft & box.size;
-    _scale = 1.0;
     _focalPointScene = details.focalPoint;
-    _insertOverlay(_scale);
   }
 
   void _onScaleUpdate(ScaleUpdateDetails details) {
-    if (_overlayEntry == null) return;
+    if (details.pointerCount < 2) return;
+
+    // Lazily insert overlay on the first multi-finger update frame.
+    if (_overlayEntry == null) {
+      _scale = 1.0;
+      _insertOverlay();
+    }
+
     _scale = details.scale.clamp(1.0, 4.0);
     _focalPointScene = details.focalPoint;
     _rebuildOverlay();
@@ -90,18 +92,21 @@ class _PinchZoomImageState extends State<PinchZoomImage>
 
   void _onScaleEnd(ScaleEndDetails details) {
     if (_overlayEntry == null) return;
-    // Animate scale back to 1.0
+
     _scaleAnimation = Tween<double>(begin: _scale, end: 1.0).animate(
-      CurvedAnimation(parent: _animController, curve: Curves.easeOutBack),
+      CurvedAnimation(parent: _animController, curve: Curves.easeOut),
     );
+
+    void onTick() {
+      _scale = _scaleAnimation.value;
+      _rebuildOverlay();
+    }
+
+    _scaleAnimation.addListener(onTick);
     _animController.forward(from: 0).then((_) {
+      _scaleAnimation.removeListener(onTick);
       _removeOverlay();
       _scale = 1.0;
-    });
-    // Continuously rebuild overlay during animation
-    _scaleAnimation.addListener(() {
-      (_overlayEntry?.builder != null) ? _rebuildOverlay() : null;
-      if (_animController.isCompleted) _removeOverlay();
     });
   }
 
