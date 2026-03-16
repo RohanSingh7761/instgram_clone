@@ -84,12 +84,3 @@ flutter run
 # 3. (Optional) Run on a specific platform
 flutter run -d chrome          # Web
 flutter run -d windows         # Desktop
-
-
----
-
-## Static Analysis
-
-```bash
-flutter analyze
-```
